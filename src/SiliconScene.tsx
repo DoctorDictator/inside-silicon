@@ -96,6 +96,7 @@ export default function SiliconScene({progress,chapter,reduced}:{progress:RefObj
   useEffect(()=>{
     const node=host.current;
     if(!node)return;
+    setReady(false);
     let renderer:THREE.WebGLRenderer;
     try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});}catch{return;}
     const scene=new THREE.Scene();
@@ -111,9 +112,10 @@ export default function SiliconScene({progress,chapter,reduced}:{progress:RefObj
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.25;
     node.appendChild(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');
-    const resize=()=>{const w=node.clientWidth,h=node.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
+    let last=-1;
+    const resize=()=>{last=-1;const w=node.clientWidth,h=node.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);};
     const observer=new ResizeObserver(resize);observer.observe(node);resize();
-    let visible=true,frame=0,current=0,last=-1;
+    let visible=true,frame=0,current=0;
     const intersection=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;});intersection.observe(node);
     const target=new THREE.Vector3();
     const render=()=>{
@@ -122,7 +124,7 @@ export default function SiliconScene({progress,chapter,reduced}:{progress:RefObj
       const next=reduced?chapterRef.current/2:Math.min(1,Math.max(0,progress.current));
       current=reduced?next:current+(next-current)*.11;
       if(Math.abs(next-current)<.0003)current=next;
-      if(last===current && !reduced)return;last=current;
+      if(last===current)return;last=current;
       const s=current*2,i=Math.min(1,Math.floor(s)),f=ease(s-i);
       camera.position.copy(views[i].camera).lerp(views[i+1].camera,f);
       target.copy(views[i].target).lerp(views[i+1].target,f);camera.lookAt(target);

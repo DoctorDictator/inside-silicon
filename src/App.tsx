@@ -29,6 +29,7 @@ export default function App(){
   const [chapter,setChapter]=useState(0),[active,setActive]=useState(''),[mobileNav,setMobileNav]=useState(false);
   const systemReduced=useReducedMotion(),[manualReduced,setManualReduced]=useState(false),reduced=systemReduced||manualReduced;
   const progressBar=useRef<HTMLDivElement>(null);
+  useEffect(()=>{document.documentElement.classList.toggle('reduced-motion',reduced);return()=>document.documentElement.classList.remove('reduced-motion');},[reduced]);
   useGSAP(()=>{
     if(!root.current||!journey.current)return;
     const bar=progressBar.current;
