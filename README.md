@@ -1,0 +1,35 @@
+# Inside Silicon
+
+An original, browser-native, cinematic scrollytelling experience: from a motherboard to a single bit. Built with React, TypeScript, GSAP ScrollTrigger and Three.js. No backend, accounts, external media or API keys.
+
+## Run locally
+
+Requires Node.js 22+ and npm.
+
+```sh
+npm install
+npm test
+npm run dev
+npm run build
+npm run preview
+```
+
+The production path is `/inside-silicon/` for GitHub project Pages.
+
+## Deployment
+
+Open repository Settings → Pages → Build and deployment → Source → GitHub Actions. The Pages workflow builds, tests, uploads and deploys the static output on main. Once the workflow succeeds, visit https://doctordictator.github.io/inside-silicon/.
+
+## Experience
+
+- Procedural WebGL motherboard, package and die, with scroll-linked camera movement and a static fallback.
+- Three illustrated chapters, a MOSFET concept illustration, interactive logic gates and an eight-bit binary lab.
+- An executable educational accumulator CPU with instruction stepping, memory, carry and zero flags.
+- Keyboard controls, responsive layout and reduced-motion handling.
+- Original programmatic visuals; no proprietary game footage.
+
+The board, chip and transistor diagrams are intentionally simplified and not physical or electrical simulations. The toy CPU is not an implementation of a commercial instruction set.
+
+## License
+
+Original project code: MIT (see LICENSE). Third-party dependencies retain their own licenses.
