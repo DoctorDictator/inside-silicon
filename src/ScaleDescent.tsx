@@ -18,7 +18,8 @@ export default function ScaleDescent({reduced}:{reduced:boolean}){
     .to('.lens-cells',{scale:3,opacity:0,ease:'none',duration:1},1)
     .fromTo('.lens-devices',{scale:.5,opacity:0},{scale:1.05,opacity:1,transformOrigin:'50% 50%',ease:'none',duration:.9},1.25);
  },{scope:root,dependencies:[reduced],revertOnUpdate:true});
- const active=reduced?index:index;
+ const active=index;
+ function selectLayer(i:number){setIndex(i);if(!reduced&&root.current){const el=root.current;const top=el.getBoundingClientRect().top+window.scrollY;const span=Math.max(0,el.offsetHeight-window.innerHeight);window.scrollTo({top:top+span*(i===0?0:i===1?.5:.95),behavior:'auto'});}}
  return <section className={'scale-descent'+(reduced?' scale-reduced':'')} id="scale" ref={root}>
  <div className="scale-sticky"><div className="scale-viewport">
  <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Schematic zoom from metal wiring through standard cells to transistors">
@@ -39,6 +40,6 @@ export default function ScaleDescent({reduced}:{reduced:boolean}){
  </g></svg>
  <div className="lens-reticle" aria-hidden="true"><span>+</span></div><div className="lens-top"><span>MICROSCOPE / DESCENT</span><span>0{active+1} / 03</span></div>
  </div>
- <div className="scale-caption"><div><span className="eyebrow">{levels[active].unit}</span><h2>{levels[active].title}</h2><p>{levels[active].text}</p></div><div className="scale-indicator">{levels.map((l,i)=><button key={l.title} className={active===i?'active':''} disabled={!reduced} onClick={()=>setIndex(i)} aria-label={'View '+l.title} aria-current={active===i?'step':undefined}>0{i+1}</button>)}<span>{reduced?'SELECT LAYER':'SCROLL TO MAGNIFY'}</span></div></div>
+ <div className="scale-caption"><div><span className="eyebrow">{levels[active].unit}</span><h2>{levels[active].title}</h2><p>{levels[active].text}</p></div><div className="scale-indicator">{levels.map((l,i)=><button key={l.title} className={active===i?'active':''} onClick={()=>selectLayer(i)} aria-label={'View '+l.title} aria-current={active===i?'step':undefined}>0{i+1}</button>)}<span>{reduced?'SELECT LAYER':'SCROLL TO MAGNIFY'}</span></div></div>
  </div></section>
 }
