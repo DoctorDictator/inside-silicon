@@ -44,12 +44,12 @@ export default function Descent(){
   <div className="descent-stage">
    <div ref={host} className="descent-render" role="img" aria-label={'Immersive visualization: '+SCALES[active].object}/>
    <div className="descent-shade" aria-hidden="true"/>
-   <header className="descent-header"><a href="./" className="descent-brand">INSIDE<span> SILICON</span><i>®</i></a><a href="?lab=1" className="descent-lab-link">LAB <span>↗</span></a></header>
+   <header className="descent-header"><a href="./" className="descent-brand">INSIDE<span> SILICON</span></a><span className="descent-edition">MICROSCOPIC EXPEDITION / 03</span></header>
    <div className="descent-reticle" aria-hidden="true"><i/><i/><i/><i/><b/></div>
    <div className="descent-left"><span className="descent-kicker">SCALE <span>{String(active+1).padStart(2,'0')} / {String(SCALES.length).padStart(2,'0')}</span></span><h1 key={active} data-testid="scale-name">{SCALES[active].object}</h1><span className="descent-unit">{SCALES[active].unit}</span></div>
    <nav className="descent-scales" aria-label="Jump to scale">{SCALES.map((s,i)=><button key={s.name} title={s.name+' · '+s.object} aria-label={s.name} aria-current={i===active?'step':undefined} onClick={()=>go(i)}><span/><small>{String(i+1).padStart(2,'0')}</small></button>)}</nav>
    <footer className="descent-footer"><div className="descent-meter"><span style={{width:progress+'%'}}/><b data-testid="descent-progress">{String(progress).padStart(2,'0')}%</b></div><span className="descent-scroll">{progress===100?'END OF DESCENT':progress===0?'SCROLL TO SHRINK':'DESCENDING'} <span>{progress===100?'↑':'↓'}</span></span><button type="button" className="descent-motion" aria-pressed={reduced} onClick={()=>setReduced(v=>!v)}>{reduced?'MOTION OFF':'MOTION ON'}</button></footer>
-   {mode==='unavailable'&&<div className="descent-unavailable">Graphics are unavailable on this device. <a href="?lab=1">Open the lab</a>.</div>}
+   {mode==='unavailable'&&<div className="descent-unavailable">Graphics are unavailable on this device. Try enabling hardware acceleration.</div>}
   </div>
  </main>
 }
