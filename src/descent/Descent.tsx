@@ -14,10 +14,10 @@ export default function Descent(){
  useEffect(()=>{
   const section=root.current,element=host.current;if(!section||!element)return;
   let engine:Engine|null=null,disposed=false,raf=0,lastDraw=-1,lastTime=0,start=performance.now(),lastHud=-1;
-  function fallback(){if(!element)return;try{engine=createFallback(element);setMode('canvas')}catch{setMode('unavailable')}}
+  function fallback(){if(!element)return;lastDraw=-1;try{engine=createFallback(element);setMode('canvas')}catch{setMode('unavailable')}}
   function lost(e:Event){e.preventDefault();const old=engine;engine=null;if(old){old.canvas.removeEventListener('webglcontextlost',lost);old.dispose();}fallback();}
   try{engine=createDescentRenderer(element);engine.canvas.addEventListener('webglcontextlost',lost);setMode('webgl')}catch{fallback()}
-  const read=()=>{const height=section.offsetHeight-window.innerHeight;target.current=clamp(height>0?(window.scrollY-(section.getBoundingClientRect().top+window.scrollY))/height:0);};
+  const read=()=>{const height=section.offsetHeight-(section.firstElementChild?.clientHeight??window.innerHeight);target.current=clamp(height>0?(window.scrollY-(section.getBoundingClientRect().top+window.scrollY))/height:0);};
   const trigger=ScrollTrigger.create({trigger:section,start:'top top',end:'bottom bottom',onUpdate:s=>{target.current=s.progress},onRefresh:read});
   read();current.current=target.current;
   function frame(now:number){
@@ -39,7 +39,7 @@ export default function Descent(){
   const onResize=()=>{read();lastDraw=-1};window.addEventListener('resize',onResize);
   return()=>{disposed=true;cancelAnimationFrame(raf);trigger.kill();window.removeEventListener('resize',onResize);if(engine){engine.canvas.removeEventListener('webglcontextlost',lost);engine.dispose()}};
  },[]);
- function go(index:number){const section=root.current;if(!section)return;const end=Math.max(0,section.offsetHeight-window.innerHeight);window.scrollTo({top:section.offsetTop+end*clamp(index/(SCALES.length-1)),behavior:reduced?'instant':'smooth'});}
+ function go(index:number){const section=root.current;if(!section)return;const end=Math.max(0,section.offsetHeight-(section.firstElementChild?.clientHeight??window.innerHeight));window.scrollTo({top:section.offsetTop+end*clamp(index/(SCALES.length-1)),behavior:reduced?'instant':'smooth'});}
  return <main ref={root} className="descent-track" data-testid="descent" data-renderer={mode} data-scale={active}>
   <div className="descent-stage">
    <div ref={host} className="descent-render" role="img" aria-label={'Immersive visualization: '+SCALES[active].object}/>

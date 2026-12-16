@@ -1,28 +1,24 @@
 # Inside Silicon
 
-A continuous, scroll-driven visual descent from a computer into the nucleus of a silicon-28 atom. The homepage is a single full-viewport scene rather than a page of explanatory sections. A GSAP-controlled progress value drives camera movement and radial transitions between nine procedural Three.js worlds.
+A full-screen continuous descent from a computer to the nucleus of silicon-28. Scroll to shrink; the camera and soft optical transitions share one progress controller. There are no tutorials, laboratory pages, cards or chapter sections.
 
-## Journey
+## Visual journey
 
-Computer → motherboard → processor package → silicon die → metal interconnects → transistor → diamond-cubic silicon lattice → stylized electron probability cloud → silicon-28 nucleus (14 protons, 14 neutrons).
+Computer → motherboard → CPU socket → processor package → silicon die → core and cache → metal interconnect stack → standard cells → FinFET transistor → diamond-cubic silicon crystal → stylized electron probability cloud → silicon-28 nucleus.
 
-The visual models are schematic, with deliberately rescaled geometry between worlds to make the descent legible; this is not a physically accurate microscope or quantum-mechanical simulation. Electron density is an artistic approximation, not a computed silicon orbital. The canvas fallback uses a lower-detail 2D interpretation. Reduced-motion mode disables inertial motion and time-driven animation.
+Procedural textures, instanced microgeometry, layered wiring, animated signal pulses, cutaway transistor gates and particle effects are generated in the browser using Three.js and GSAP. The Canvas fallback is a simplified visual interpretation. The scale sizes are illustrative orders of magnitude, not a physically calibrated microscope. The transistor is a conceptual FinFET cutaway; electron density is artistic, not a computed orbital. The nucleus depicts 14 protons and 14 neutrons schematically.
 
-## Optional laboratory
-
-Open `?lab=1` to access the previous interactive logic, ALU, pipeline, memory and architecture experiments. The main descent is independent of the lab.
-
-## Run
+## Development
 
 ```sh
 npm install
-npm run dev
 npm test
+npm run dev
 npm run build
 npx playwright install chromium
 npm run test:e2e
 ```
 
-GitHub Actions builds, tests and deploys the site to GitHub Pages. No external assets, APIs, or backend are needed.
+Tests cover all twelve procedural scenes, navigation, boundary blending, the Canvas fallback, and the WebGL path in software Chromium. GitHub Actions publishes the production build to GitHub Pages after checks pass.
 
-[Live website](https://doctordictator.github.io/inside-silicon/)
+[Live site](https://doctordictator.github.io/inside-silicon/)
