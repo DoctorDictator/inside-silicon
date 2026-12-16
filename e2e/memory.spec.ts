@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('SRAM holds isolated bit and DRAM charge decays',async({page})=>{
- await page.goto('/inside-silicon/');
+ await page.goto('/inside-silicon/?lab=1');
  const lab=page.locator('#memory-cell');
  await lab.getByRole('button',{name:'BITLINE 0'}).click();
  await lab.getByRole('button',{name:'WORDLINE 0'}).click();

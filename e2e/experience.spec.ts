@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 test('seven chapters and working static fallback',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/inside-silicon/');
+  await page.goto('/inside-silicon/?lab=1');
   await expect(page.getByRole('heading',{level:1})).toHaveText(/Inside\s*Silicon\./);
   for(const id of ['board','package','die','transistor','logic','binary','cpu'])await expect(page.locator('#'+id)).toHaveCount(1);
   await expect(page.locator('.scene-fallback')).toBeVisible();
@@ -9,7 +9,7 @@ test('seven chapters and working static fallback',async({page})=>{
   expect(errors).toEqual([]);
 });
 test('transistor, logic and binary labs',async({page})=>{
-  await page.goto('/inside-silicon/');
+  await page.goto('/inside-silicon/?lab=1');
   await page.getByRole('button',{name:'Gate voltage: LOW'}).click();
   await expect(page.getByText('CONDUCTING',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Toggle input A'}).click();
@@ -23,7 +23,7 @@ test('transistor, logic and binary labs',async({page})=>{
   await expect(page.locator('.number-display')).toContainText('0x81');
 });
 test('CPU program steps to completion and resets',async({page})=>{
-  await page.goto('/inside-silicon/');
+  await page.goto('/inside-silicon/?lab=1');
   const lab=page.locator('#cpu');
   for(let i=0;i<6;i++)await lab.getByRole('button',{name:'STEP',exact:true}).click();
   await expect(lab.getByText('HALTED',{exact:true})).toBeVisible();

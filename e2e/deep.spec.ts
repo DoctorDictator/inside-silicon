@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('inspect board, package, die and microscope layers',async({page})=>{
- await page.goto('/inside-silicon/');
+ await page.goto('/inside-silicon/?lab=1');
  const board=page.locator('#board-detail');
  await board.getByRole('button',{name:/DRAM/}).click();
  await expect(board.getByRole('heading',{name:'Memory modules'})).toBeVisible();
@@ -17,7 +17,7 @@ test('inspect board, package, die and microscope layers',async({page})=>{
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
 });
 test('CMOS networks, adder and flip-flop respond correctly',async({page})=>{
- await page.goto('/inside-silicon/');
+ await page.goto('/inside-silicon/?lab=1');
  const cmos=page.locator('#cmos');
  await expect(cmos.getByTestId('cmos-output')).toHaveText('1');
  await cmos.getByRole('button',{name:'Input A',exact:true}).click();
@@ -42,7 +42,7 @@ test('CMOS networks, adder and flip-flop respond correctly',async({page})=>{
  await expect(reg.getByTestId('register-output')).toHaveText('1');
 });
 test('cache conflicts and CPU micro-operations',async({page})=>{
- await page.goto('/inside-silicon/');
+ await page.goto('/inside-silicon/?lab=1');
  const cache=page.locator('#cache');
  await cache.getByRole('button',{name:'Read address 0',exact:true}).click();
  await expect(cache.getByTestId('cache-result')).toHaveText('MISS');

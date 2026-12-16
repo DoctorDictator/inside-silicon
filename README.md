@@ -1,43 +1,28 @@
 # Inside Silicon
 
-An original, browser-native, cinematic scrollytelling experience: from a motherboard to a single bit. Built with React, TypeScript, GSAP ScrollTrigger and Three.js. No backend, accounts, external media or API keys.
+A continuous, scroll-driven visual descent from a computer into the nucleus of a silicon-28 atom. The homepage is a single full-viewport scene rather than a page of explanatory sections. A GSAP-controlled progress value drives camera movement and radial transitions between nine procedural Three.js worlds.
 
-## Run locally
+## Journey
 
-Requires Node.js 22+ and npm.
+Computer → motherboard → processor package → silicon die → metal interconnects → transistor → diamond-cubic silicon lattice → stylized electron probability cloud → silicon-28 nucleus (14 protons, 14 neutrons).
+
+The visual models are schematic, with deliberately rescaled geometry between worlds to make the descent legible; this is not a physically accurate microscope or quantum-mechanical simulation. Electron density is an artistic approximation, not a computed silicon orbital. The canvas fallback uses a lower-detail 2D interpretation. Reduced-motion mode disables inertial motion and time-driven animation.
+
+## Optional laboratory
+
+Open `?lab=1` to access the previous interactive logic, ALU, pipeline, memory and architecture experiments. The main descent is independent of the lab.
+
+## Run
 
 ```sh
 npm install
-npm test
 npm run dev
+npm test
 npm run build
-npm run preview
+npx playwright install chromium
+npm run test:e2e
 ```
 
-The production path is `/inside-silicon/` for GitHub project Pages.
+GitHub Actions builds, tests and deploys the site to GitHub Pages. No external assets, APIs, or backend are needed.
 
-## Deployment
-
-Open repository Settings → Pages → Build and deployment → Source → GitHub Actions. The Pages workflow builds, tests, uploads and deploys the static output on main. Once the workflow succeeds, visit https://doctordictator.github.io/inside-silicon/.
-
-## Experience
-
-- Procedural WebGL motherboard, package and die, with scroll-linked camera movement and a static fallback.
-- Three illustrated chapters, a MOSFET concept illustration, interactive logic gates and an eight-bit binary lab.
-- An executable educational accumulator CPU with instruction stepping, memory, carry and zero flags.
-- Keyboard controls, responsive layout and reduced-motion handling.
-- Original programmatic visuals; no proprietary game footage.
-
-The board, chip and transistor diagrams are intentionally simplified and not physical or electrical simulations. The toy CPU is not an implementation of a commercial instruction set.
-
-## License
-
-Original project code: MIT (see LICENSE). Third-party dependencies retain their own licenses.
-
-## Component-level experience (v2)
-
-The seven principal chapters now include ten additional explorations: PCB component inspector, exploded package, die floorplan, scroll-scrubbed microscopic descent, CMOS inverter/NAND, full-adder and 8-bit ripple carry, D flip-flop with waveform trace, SRAM/DRAM cell demonstrations, direct-mapped cache and register-transfer CPU datapath. The arithmetic model is exhaustively tested for every 8-bit input pair and carry-in. All hardware illustrations are conceptual, not to scale; digital models do not simulate analog physics, real CPU timing or semiconductor fabrication.
-
-## Architecture deep dive
-
-The live signal trace follows the same ADD instruction and operand values from decoder to register datapath, ripple-carry adder and constituent gate network. Additional interactive labs model an eight-bit ALU with signed/unsigned flags, a five-stage in-order pipeline without forwarding, and virtual-to-physical translation through a four-entry TLB. These are explicit educational models, not cycle-accurate simulations of commercial processors. Unit tests exhaustively exercise eight-bit add/subtract flags and verify pipeline and translation behavior.
+[Live website](https://doctordictator.github.io/inside-silicon/)
