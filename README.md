@@ -22,3 +22,7 @@ npm run test:e2e
 Tests cover all twelve procedural scenes, navigation, boundary blending, the Canvas fallback, and the WebGL path in software Chromium. GitHub Actions publishes the production build to GitHub Pages after checks pass.
 
 [Live site](https://doctordictator.github.io/inside-silicon/)
+
+## Cinematography
+
+The renderer uses a procedurally generated reflection environment, depth-aware lens sampling, shadow maps, HDR render targets and camera poses that move from oblique views into a common focal point. A 115-second optional automatic descent can be interrupted with the mouse wheel, touch or keyboard. WebGL smoke tests save screenshots of all twelve worlds and check for visible pixel variation.
