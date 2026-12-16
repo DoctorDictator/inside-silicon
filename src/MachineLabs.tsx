@@ -1,0 +1,39 @@
+import {useState,type ReactNode} from 'react';
+import {alu,OPERATIONS,pipeInitial,pipeTick,PIPE_PROGRAM,tlbInitial,tlbAccess,PAGE_TABLE} from './machine-model.js';
+function Frame({id,kicker,title,description,children}:{id:string;kicker:string;title:string;description:string;children:ReactNode}){
+ return <section id={id} className="machine-section"><div className="machine-heading reveal"><span className="eyebrow">{kicker}</span><h2>{title}</h2><p>{description}</p></div><div className="lab-frame machine-frame reveal">{children}</div></section>;
+}
+function Bits({value,label,onChange}:{value:number;label:string;onChange?:(n:number)=>void}){
+ return <div className="machine-bits"><span>{label}</span><div>{Array.from({length:8},(_,i)=>{const bit=7-i,v=(value>>bit)&1;return onChange?<button key={i} aria-label={label+' bit '+bit} aria-pressed={!!v} onClick={()=>onChange(value^(1<<bit))}>{v}</button>:<b key={i} className={v?'hot':''}>{v}</b>})}</div><output>{value}</output></div>;
+}
+export function ALULab(){
+ const [a,setA]=useState(127),[b,setB]=useState(1),[op,setOp]=useState('ADD');const r=alu(a,b,op);
+ return <Frame id="alu" kicker="08 / Execution unit" title="Inside the arithmetic engine." description="The arithmetic logic unit selects an operation on two input bit patterns. Its result and status flags are used by later instructions. Compare unsigned carry with signed overflow: 127 + 1 fits in eight unsigned bits, but not in an eight-bit signed integer.">
+ <div className="machine-alu"><div><Bits label="A" value={a} onChange={setA}/><Bits label="B" value={b} onChange={setB}/><div className="machine-presets"><button onClick={()=>{setA(127);setB(1);setOp('ADD')}}>SIGNED OVERFLOW</button><button onClick={()=>{setA(255);setB(1);setOp('ADD')}}>UNSIGNED CARRY</button><button onClick={()=>{setA(0);setB(1);setOp('SUB')}}>BORROW</button></div></div>
+ <svg viewBox="0 0 300 200" role="img" aria-label="Arithmetic logic unit with selected operation and result"><path d="M65 5V45H105M235 5V45H195" className="circuit-wire powered"/><path d="M55 45H125L150 75L175 45H245L195 145H105Z" fill="#20382b" stroke="#d2b17b" strokeWidth="2"/><path d="M150 145V192" className="circuit-wire powered"/><text x="150" y="109" fill="#e4e6ce" textAnchor="middle" fontSize="24">{op}</text><text x="150" y="130" fill="#a9bb9f" textAnchor="middle" fontSize="10">ALU / SELECT</text></svg>
+ <div><div className="machine-ops">{OPERATIONS.map(o=><button key={o} aria-pressed={op===o} onClick={()=>setOp(o)}>{o}</button>)}</div><Bits label="OUT" value={r.value}/><div className="flag-grid">{[['Z',r.z,'Zero'],['N',r.n,'Negative (sign bit)'],['C',r.c,'Carry / no borrow for SUB'],['V',r.v,'Signed overflow']].map(([flag,on,meaning])=><div key={String(flag)} className={on?'hot':''}><b>{flag}={Number(on)}</b><small>{meaning}</small></div>)}</div><p className="lab-note">Unsigned: {r.value} · Two’s complement: {r.value<128?r.value:r.value-256}. Logic operations clear C and V in this teaching ISA.</p></div></div>
+ </Frame>;
+}
+const STAGES=['IF','ID','EX','MEM','WB'],STAGE_NAMES=['Fetch','Decode','Execute','Memory','Writeback'];
+export function PipelineLab(){
+ const [s,setS]=useState(pipeInitial);const done=s.retired===PIPE_PROGRAM.length;
+ return <Frame id="pipeline" kicker="09 / Instruction pipeline" title="One core. Five overlapping stages." description="A classic in-order pipeline overlaps instructions like an assembly line. A read-after-write dependency must wait until its producer writes back in this model without forwarding. Advance one clock cycle at a time and watch the bubble propagate.">
+ <div className="lab-toolbar"><div className="deep-controls"><button className="deep-button" disabled={done} onClick={()=>setS(x=>pipeTick(x))}>CLOCK +1</button><button className="deep-button" disabled={done} onClick={()=>setS(x=>{let n=x;for(let i=0;i<50&&n.retired<PIPE_PROGRAM.length;i++)n=pipeTick(n);return n})}>RUN TO END</button><button className="deep-button" onClick={()=>setS(pipeInitial())}>RESET PIPELINE</button></div><span className="eyebrow">CYCLE {s.cycle}</span></div>
+ <div className="pipeline-stages">{STAGES.map((stage,i)=><div key={stage} className={s.blocked&&i===2?'bubble':''}><small>{stage} / {STAGE_NAMES[i]}</small><strong>{s.slots[i]?.inst.text??(s.blocked&&i===2?'BUBBLE':'—')}</strong></div>)}</div>
+ <div className="pipeline-stats"><span>RETIRED <b>{s.retired}</b></span><span>STALLS <b>{s.stalls}</b></span><span>CPI <b>{s.retired?(s.cycle/s.retired).toFixed(2):'—'}</b></span><span data-testid="pipeline-status">{done?'COMPLETE':s.blocked?'RAW HAZARD — DECODE HELD':'CLOCK READY'}</span></div>
+ <div className="pipeline-scroll"><table className="pipeline-table"><thead><tr><th>INSTRUCTION</th>{s.history.map(h=><th key={h.cycle}>{h.cycle}</th>)}</tr></thead><tbody>{PIPE_PROGRAM.map((inst,i)=><tr key={i}><th>{inst.text}</th>{s.history.map(h=>{const k=h.stages.indexOf(i);return <td key={h.cycle} data-stage={k>=0?STAGES[k]:undefined}>{k>=0?STAGES[k]:''}</td>})}</tr>)}</tbody></table></div>
+ <div className="machine-registers">{s.registers.map((n,i)=><div key={i}><span>R{i}</span><strong>{n}</strong></div>)}</div><p className="lab-note">This deterministic teaching pipeline models register dependencies, not speculative execution, branch prediction, cache latency or a commercial microarchitecture. R0 starts at 3.</p>
+ </Frame>;
+}
+export function TranslationLab(){
+ const [s,setS]=useState(tlbInitial),[address,setAddress]=useState(9);
+ function access(n:number){setAddress(n);setS(x=>tlbAccess(x,n))}
+ const vpn=address>>>4,offset=address&15;
+ return <Frame id="translation" kicker="10 / Memory management" title="The address is not the location." description="A virtual address is split into a virtual page number and page offset. The translation lookaside buffer caches mappings from virtual to physical pages. A TLB miss searches the page table; an unmapped page causes a page fault.">
+ <div className="lab-toolbar"><label className="address-field">VIRTUAL ADDRESS <input type="number" min="0" max="127" value={address} onChange={e=>setAddress(Math.max(0,Math.min(127,Math.trunc(Number(e.target.value)||0))))}/></label><div className="deep-controls"><button className="deep-button" onClick={()=>access(address)}>TRANSLATE</button><button className="deep-button" onClick={()=>{setS(tlbInitial());setAddress(9)}}>RESET TLB</button></div></div>
+ <div className="machine-presets">{[9,12,32,64,9,96].map((n,i)=><button key={i} onClick={()=>access(n)}>{n}</button>)}</div>
+ <div className="address-split"><div><span>VPN / 3 BITS</span><strong>{vpn.toString(2).padStart(3,'0')}</strong></div><div><span>OFFSET / 4 BITS</span><strong>{offset.toString(2).padStart(4,'0')}</strong></div><div><span>PHYSICAL ADDRESS</span><strong data-testid="physical-address">{s.last?.address===address?(s.last.physical??'FAULT'):'—'}</strong></div></div>
+ <div className="translation-grid"><div><h3>4-ENTRY TLB</h3>{s.lines.map((line,i)=><div className={'translation-row'+(s.last?.index===i?' selected':'')} key={i}><span>{i}</span><b>{line?'VPN '+line.vpn:'INVALID'}</b><span>{line?'PFN '+line.pfn:'—'}</span></div>)}</div><div><h3>PAGE TABLE</h3>{PAGE_TABLE.map((p,i)=><div className={'translation-row'+(s.last?.vpn===i?' selected':'')} key={i}><span>VPN {i}</span><b>{p===null?'UNMAPPED':'PFN '+p}</b><span>{p===null?'V=0':'V=1'}</span></div>)}</div></div>
+ <div className="pipeline-stats"><span>HITS <b>{s.hits}</b></span><span>MISSES <b>{s.misses}</b></span><span>FAULTS <b>{s.faults}</b></span><span data-testid="tlb-status">{s.last?(s.last.physical===null?'PAGE FAULT':s.last.hit?'TLB HIT':'PAGE TABLE HIT'):'READY'}</span></div><p className="lab-note">A seven-bit virtual address and 16-byte pages keep the mapping visible. Real processors use larger address spaces, permission bits, multi-level page tables and more complex TLBs.</p>
+ </Frame>;
+}
