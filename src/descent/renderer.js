@@ -26,8 +26,9 @@ export function createDescentRenderer(host){
   float m=1.-smoothstep(edge-.19,edge+.19,d);
   m=mix(m,0.,1.-smoothstep(0.,.09,mixAmount));m=mix(m,1.,smoothstep(.88,1.,mixAmount));
   float wave=sin(mixAmount*3.14159265);vec2 oldUV=.5+(vUv-.5)*(1.-.10*wave);vec2 newUV=.5+(vUv-.5)*(1.+.14*wave);vec3 oldC=lens(oldTex,oldDepth,oldUV,focusOld),newC=lens(newTex,newDepth,newUV,focusNew);
-  vec3 c=mix(oldC,newC,m);vec3 glow=vec3(0.);for(int i=0;i<4;i++){float ang=float(i)*1.5707963;vec2 delta=vec2(cos(ang),sin(ang))*texel*4.;vec3 s=mix(texture2D(oldTex,oldUV+delta).rgb,texture2D(newTex,newUV+delta).rgb,m);glow+=max(s-vec3(.68),vec3(0.));}c+=glow*.115;float vignette=1.-.35*pow(clamp(d,0.,1.),2.);float grain=fract(sin(dot(gl_FragCoord.xy+floor(time*12.),vec2(12.9898,78.233)))*43758.5453)-.5;c=max(c*vignette+grain*.008,vec3(0.));c=clamp(c,0.,1.);
+  vec3 c=mix(oldC,newC,m);vec3 glow=vec3(0.);for(int i=0;i<4;i++){float ang=float(i)*1.5707963;vec2 delta=vec2(cos(ang),sin(ang))*texel*4.;vec3 s=mix(texture2D(oldTex,oldUV+delta).rgb,texture2D(newTex,newUV+delta).rgb,m);glow+=max(s-vec3(.68),vec3(0.));}c+=glow*.115;float vignette=1.-.35*pow(clamp(d,0.,1.),2.);float grain=fract(sin(dot(gl_FragCoord.xy+floor(time*12.),vec2(12.9898,78.233)))*43758.5453)-.5;c=max(c*vignette+grain*.008,vec3(0.));
   gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }`});
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),material);screen.add(quad);
