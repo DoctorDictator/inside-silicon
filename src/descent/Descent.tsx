@@ -13,7 +13,8 @@ export default function Descent(){
  useEffect(()=>{motion.current=reduced},[reduced]);
  useEffect(()=>{playing.current=auto},[auto]);
  useEffect(()=>{
-  const section=root.current,element=host.current;if(!section||!element)return;
+  const sectionNode=root.current,elementNode=host.current;if(!sectionNode||!elementNode)return;
+  const section:HTMLElement=sectionNode,element:HTMLDivElement=elementNode;
   let engine:Engine|null=null,disposed=false,raf=0,lastDraw=-1,lastTime=0,start=performance.now(),lastHud=-1;
   function fallback(){if(!element)return;lastDraw=-1;try{engine=createFallback(element);setMode('canvas')}catch{setMode('unavailable')}}
   function lost(e:Event){e.preventDefault();const old=engine;engine=null;if(old){old.canvas.removeEventListener('webglcontextlost',lost);old.dispose();}fallback();}
