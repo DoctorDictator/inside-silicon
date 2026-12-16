@@ -15,7 +15,7 @@ test('transistor, logic and binary labs',async({page})=>{
   await page.getByRole('button',{name:'Toggle input A'}).click();
   await page.getByRole('button',{name:'Toggle input B'}).click();
   await expect(page.locator('.output strong')).toHaveText('1');
-  await page.getByRole('button',{name:'XOR',exact:true}).click();
+  await page.locator('#logic').getByRole('button',{name:'XOR',exact:true}).click();
   await expect(page.locator('.output strong')).toHaveText('0');
   await page.getByRole('button',{name:'Toggle bit 7 weight 128'}).click();
   await page.getByRole('button',{name:'Toggle bit 0 weight 1'}).click();
