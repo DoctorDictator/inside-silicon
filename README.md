@@ -33,3 +33,7 @@ The board, chip and transistor diagrams are intentionally simplified and not phy
 ## License
 
 Original project code: MIT (see LICENSE). Third-party dependencies retain their own licenses.
+
+## Component-level experience (v2)
+
+The seven principal chapters now include nine additional explorations: PCB component inspector, exploded package, die floorplan, scroll-scrubbed microscopic descent, CMOS inverter/NAND, full-adder and 8-bit ripple carry, D flip-flop with waveform trace, direct-mapped cache and register-transfer CPU datapath. The arithmetic model is exhaustively tested for every 8-bit input pair and carry-in. All hardware illustrations are conceptual, not to scale; digital models do not simulate analog physics, real CPU timing or semiconductor fabrication.

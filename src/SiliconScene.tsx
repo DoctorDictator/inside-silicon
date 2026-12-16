@@ -68,6 +68,14 @@ function makeBoard(scene: THREE.Scene) {
     box(w,.024,d,blockMaterials[i%colors.length],x,.405,z);
     for(let j=0;j<5;j++)box(w*.85,.005,.012,mats.gold,x,.422,z-d*.34+j*d*.17);
   });
+  // Fine-pitch die traces and via array: instanced geometry avoids thousands of draw calls.
+  const viaGeo=new THREE.BoxGeometry(.010,.009,.010);
+  const vias=new THREE.InstancedMesh(viaGeo,mats.gold,576);
+  for(let j=0;j<24;j++)for(let i=0;i<24;i++){dummy.position.set(-1.15+i*.10,.432,-1.15+j*.10);dummy.rotation.set(0,0,0);dummy.updateMatrix();vias.setMatrixAt(j*24+i,dummy.matrix);}
+  root.add(vias);
+  const microLines:number[]=[];
+  for(let i=0;i<40;i++){const k=-1.18+i*.0605;microLines.push(k,.43,-1.18,k,.43,1.18,-1.18,.43,k,1.18,.43,k);}
+  const microGeo=new THREE.BufferGeometry();microGeo.setAttribute('position',new THREE.Float32BufferAttribute(microLines,3));root.add(new THREE.LineSegments(microGeo,new THREE.LineBasicMaterial({color:0xc9ba83,transparent:true,opacity:.25})));
   const lid=new THREE.Group();root.add(lid);
   box(3.1,.18,3.1,mats.lid,0,0,0,lid);
   const lidLine=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.1,.18,3.1)),new THREE.LineBasicMaterial({color:0xd4d8c7,transparent:true,opacity:.45}));lid.add(lidLine);
@@ -77,7 +85,7 @@ function makeBoard(scene: THREE.Scene) {
 const views=[
   {camera:new THREE.Vector3(9,10,11),target:new THREE.Vector3(0,0,0)},
   {camera:new THREE.Vector3(4.1,5.7,4.3),target:new THREE.Vector3(0,.25,0)},
-  {camera:new THREE.Vector3(.12,3.65,1.1),target:new THREE.Vector3(0,.39,0)}
+  {camera:new THREE.Vector3(.12,2.9,0.85),target:new THREE.Vector3(0,.39,0)}
 ];
 function ease(t:number){return t*t*(3-2*t);}
 function Fallback({chapter}:{chapter:number}){
