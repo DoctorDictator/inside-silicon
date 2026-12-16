@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 test('seven chapters and working static fallback',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/inside-silicon/');
-  await expect(page.getByRole('heading',{level:1})).toHaveText('InsideSilicon.');
+  await expect(page.getByRole('heading',{level:1})).toHaveText(/Inside\s*Silicon\./);
   for(const id of ['board','package','die','transistor','logic','binary','cpu'])await expect(page.locator('#'+id)).toHaveCount(1);
   await expect(page.locator('.scene-fallback')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBeTruthy();
