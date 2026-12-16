@@ -13,10 +13,10 @@ export default function SignalJourney({reduced}:{reduced:boolean}){
  const root=useRef<HTMLElement>(null),[level,setLevel]=useState(0),[a,setA]=useState(13),[b,setB]=useState(7),[bit,setBit]=useState(2);
  const result=rippleAdd(a,b),s=result.stages[bit];
  useGSAP(()=>{if(reduced||!root.current)return;
-  ScrollTrigger.create({trigger:root.current,start:'top top',end:'bottom bottom',onUpdate:t=>setLevel(Math.min(3,Math.floor(t.progress*4)))});
+  if(window.innerWidth>700)ScrollTrigger.create({trigger:root.current,start:'top top',end:'bottom bottom',onUpdate:t=>setLevel(Math.min(3,Math.floor(t.progress*4)))});
   gsap.utils.toArray<HTMLElement>('.signal-pulse-path').forEach(p=>gsap.fromTo(p,{strokeDashoffset:35},{strokeDashoffset:0,duration:1.2,repeat:-1,ease:'none'}));
  },{scope:root,dependencies:[reduced,level],revertOnUpdate:true});
- function go(i:number){setLevel(i);if(!reduced&&root.current){const el=root.current;const y=el.getBoundingClientRect().top+window.scrollY;window.scrollTo({top:y+Math.max(0,el.offsetHeight-window.innerHeight)*(i===0?0:(i+.2)/4),behavior:'instant'});}}
+ function go(i:number){setLevel(i);if(!reduced&&root.current&&window.innerWidth>700){const el=root.current;const y=el.getBoundingClientRect().top+window.scrollY;window.scrollTo({top:y+Math.max(0,el.offsetHeight-window.innerHeight)*(i===0?0:(i+.2)/4),behavior:'auto'});}}
  const node=(x:number,y:number,w:number,h:number,title:string,value:string|number)=> <g><rect x={x} y={y} width={w} height={h} rx="5" fill="#172b21" stroke="#9b996e"/><text x={x+w/2} y={y+22} textAnchor="middle" fill="#a7b7a0" fontSize="12">{title}</text><text x={x+w/2} y={y+h-15} textAnchor="middle" fill="#e8d7a5" fontSize="22">{value}</text></g>;
  const wire=(d:string,on=true)=><g><path d={d} stroke="#46634d" strokeWidth="3" fill="none"/>{on&&<path className="signal-pulse-path" d={d} stroke="#d5e8a2" strokeWidth="3" strokeDasharray="5 30" fill="none"/>}</g>;
  return <section id="signal-journey" ref={root} className={'signal-journey'+(reduced?' signal-reduced':'')}><div className="signal-sticky">

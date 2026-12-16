@@ -14,11 +14,14 @@ export function ALULab(){
  <div><div className="machine-ops">{OPERATIONS.map(o=><button key={o} aria-pressed={op===o} onClick={()=>setOp(o)}>{o}</button>)}</div><Bits label="OUT" value={r.value}/><div className="flag-grid">{[['Z',r.z,'Zero'],['N',r.n,'Negative (sign bit)'],['C',r.c,'Carry / no borrow for SUB'],['V',r.v,'Signed overflow']].map(([flag,on,meaning])=><div key={String(flag)} className={on?'hot':''}><b>{flag}={Number(on)}</b><small>{meaning}</small></div>)}</div><p className="lab-note">Unsigned: {r.value} · Two’s complement: {r.value<128?r.value:r.value-256}. Logic operations clear C and V in this teaching ISA.</p></div></div>
  </Frame>;
 }
+type PipeSlot={id:number;inst:{op:string;dst:number;src:number[];text:string};result:number|null};
+type PipelineState={cycle:number;next:number;slots:(PipeSlot|null)[];registers:number[];retired:number;stalls:number;blocked:boolean;history:{cycle:number;stages:(number|null)[];blocked:boolean}[]};
+type TranslationState={lines:({vpn:number;pfn:number}|null)[];hits:number;misses:number;faults:number;last:{vpn:number;offset:number;pfn:number|null;physical:number|null;hit:boolean;index:number;address:number}|null};
 const STAGES=['IF','ID','EX','MEM','WB'],STAGE_NAMES=['Fetch','Decode','Execute','Memory','Writeback'];
 export function PipelineLab(){
- const [s,setS]=useState(pipeInitial);const done=s.retired===PIPE_PROGRAM.length;
+ const [s,setS]=useState<PipelineState>(pipeInitial);const done=s.retired===PIPE_PROGRAM.length;
  return <Frame id="pipeline" kicker="09 / Instruction pipeline" title="One core. Five overlapping stages." description="A classic in-order pipeline overlaps instructions like an assembly line. A read-after-write dependency must wait until its producer writes back in this model without forwarding. Advance one clock cycle at a time and watch the bubble propagate.">
- <div className="lab-toolbar"><div className="deep-controls"><button className="deep-button" disabled={done} onClick={()=>setS(x=>pipeTick(x))}>CLOCK +1</button><button className="deep-button" disabled={done} onClick={()=>setS(x=>{let n=x;for(let i=0;i<50&&n.retired<PIPE_PROGRAM.length;i++)n=pipeTick(n);return n})}>RUN TO END</button><button className="deep-button" onClick={()=>setS(pipeInitial())}>RESET PIPELINE</button></div><span className="eyebrow">CYCLE {s.cycle}</span></div>
+ <div className="lab-toolbar"><div className="deep-controls"><button className="deep-button" disabled={done} onClick={()=>setS(x=>pipeTick(x) as PipelineState)}>CLOCK +1</button><button className="deep-button" disabled={done} onClick={()=>setS(x=>{let n=x;for(let i=0;i<50&&n.retired<PIPE_PROGRAM.length;i++)n=pipeTick(n) as PipelineState;return n})}>RUN TO END</button><button className="deep-button" onClick={()=>setS(pipeInitial())}>RESET PIPELINE</button></div><span className="eyebrow">CYCLE {s.cycle}</span></div>
  <div className="pipeline-stages">{STAGES.map((stage,i)=><div key={stage} className={s.blocked&&i===2?'bubble':''}><small>{stage} / {STAGE_NAMES[i]}</small><strong>{s.slots[i]?.inst.text??(s.blocked&&i===2?'BUBBLE':'—')}</strong></div>)}</div>
  <div className="pipeline-stats"><span>RETIRED <b>{s.retired}</b></span><span>STALLS <b>{s.stalls}</b></span><span>CPI <b>{s.retired?(s.cycle/s.retired).toFixed(2):'—'}</b></span><span data-testid="pipeline-status">{done?'COMPLETE':s.blocked?'RAW HAZARD — DECODE HELD':'CLOCK READY'}</span></div>
  <div className="pipeline-scroll"><table className="pipeline-table"><thead><tr><th>INSTRUCTION</th>{s.history.map(h=><th key={h.cycle}>{h.cycle}</th>)}</tr></thead><tbody>{PIPE_PROGRAM.map((inst,i)=><tr key={i}><th>{inst.text}</th>{s.history.map(h=>{const k=h.stages.indexOf(i);return <td key={h.cycle} data-stage={k>=0?STAGES[k]:undefined}>{k>=0?STAGES[k]:''}</td>})}</tr>)}</tbody></table></div>
@@ -26,8 +29,8 @@ export function PipelineLab(){
  </Frame>;
 }
 export function TranslationLab(){
- const [s,setS]=useState(tlbInitial),[address,setAddress]=useState(9);
- function access(n:number){setAddress(n);setS(x=>tlbAccess(x,n))}
+ const [s,setS]=useState<TranslationState>(tlbInitial),[address,setAddress]=useState(9);
+ function access(n:number){setAddress(n);setS(x=>tlbAccess(x,n) as TranslationState)}
  const vpn=address>>>4,offset=address&15;
  return <Frame id="translation" kicker="10 / Memory management" title="The address is not the location." description="A virtual address is split into a virtual page number and page offset. The translation lookaside buffer caches mappings from virtual to physical pages. A TLB miss searches the page table; an unmapped page causes a page fault.">
  <div className="lab-toolbar"><label className="address-field">VIRTUAL ADDRESS <input type="number" min="0" max="127" value={address} onChange={e=>setAddress(Math.max(0,Math.min(127,Math.trunc(Number(e.target.value)||0))))}/></label><div className="deep-controls"><button className="deep-button" onClick={()=>access(address)}>TRANSLATE</button><button className="deep-button" onClick={()=>{setS(tlbInitial());setAddress(9)}}>RESET TLB</button></div></div>

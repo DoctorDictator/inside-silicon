@@ -37,3 +37,7 @@ Original project code: MIT (see LICENSE). Third-party dependencies retain their 
 ## Component-level experience (v2)
 
 The seven principal chapters now include ten additional explorations: PCB component inspector, exploded package, die floorplan, scroll-scrubbed microscopic descent, CMOS inverter/NAND, full-adder and 8-bit ripple carry, D flip-flop with waveform trace, SRAM/DRAM cell demonstrations, direct-mapped cache and register-transfer CPU datapath. The arithmetic model is exhaustively tested for every 8-bit input pair and carry-in. All hardware illustrations are conceptual, not to scale; digital models do not simulate analog physics, real CPU timing or semiconductor fabrication.
+
+## Architecture deep dive
+
+The live signal trace follows the same ADD instruction and operand values from decoder to register datapath, ripple-carry adder and constituent gate network. Additional interactive labs model an eight-bit ALU with signed/unsigned flags, a five-stage in-order pipeline without forwarding, and virtual-to-physical translation through a four-entry TLB. These are explicit educational models, not cycle-accurate simulations of commercial processors. Unit tests exhaustively exercise eight-bit add/subtract flags and verify pipeline and translation behavior.
