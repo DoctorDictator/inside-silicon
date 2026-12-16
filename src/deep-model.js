@@ -64,3 +64,11 @@ export function microStep(s,program=MICRO_PROGRAM){
   if(s.phase===4){const memory=[...s.memory];memory[s.mar]=s.mdr;return {...next,memory,phase:0};}
   throw new Error('Unknown microphase');
 }
+
+// Abstract SRAM write and DRAM retention models, not electrical simulations.
+export function sramWrite(q,wordline,bitline) {return wordline?Number(Boolean(bitline)):Number(Boolean(q));}
+export function dramInitial(){return {charge:0,ticks:0};}
+export function dramWrite(s,bit){return {...s,charge:bit?100:0};}
+export function dramTick(s){return {charge:Math.max(0,s.charge-12),ticks:s.ticks+1};}
+export function dramSense(s){return s.charge>=50?1:0;}
+export function dramRefresh(s){return {...s,charge:dramSense(s)?100:0};}

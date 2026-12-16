@@ -9,6 +9,7 @@ import { chapters } from './content';
 import {BoardAtlas,PackageAtlas,DieAtlas} from './HardwareAtlas';
 import {CMOSLab,AdderLab,RegisterLab,CacheLab,DatapathLab} from './DeepLabs';
 import ScaleDescent from './ScaleDescent';
+import MemoryCell from './MemoryCell';
 import './deep.css';
 gsap.registerPlugin(ScrollTrigger,useGSAP);
 
@@ -62,8 +63,8 @@ export default function App(){
         <div className="journey-text">{chapters.map(c=><article id={c.id} className="journey-chapter" key={c.id}><div className="reveal"><span className="eyebrow">{c.index} / {c.label}</span><h2>{c.title}</h2><p>{c.body}</p><div className="chapter-note"><span>FIELD NOTE</span><p>{c.detail}</p></div><a className="detail-link" href={'#'+c.id+'-detail'}>INSPECT COMPONENTS ↗</a></div></article>)}</div>
       </section>
       <BoardAtlas/><PackageAtlas/><DieAtlas/><ScaleDescent reduced={reduced}/><div className="interlude"><span>THE PHYSICAL WORLD</span><div className="interlude-line"/><span>THE LOGICAL WORLD</span></div>
-      <Transistor/><CMOSLab/><LogicLab/><AdderLab/><BinaryLab/><RegisterLab/><CacheLab/><CPULab reduced={reduced}/><DatapathLab/>
-      <section className="outro"><div className="outro-bits" aria-hidden="true">01</div><div className="outro-copy reveal"><span className="eyebrow">END OF TRANSMISSION / 016</span><h2>Complexity.<br/><em>Built from simplicity.</em></h2><p>From electric fields to software, the machine is a stack of ideas. Each layer turns the complexity beneath it into something we can use.</p><a className="explore-link" href="#top"><span className="down-arrow">↑</span> RETURN TO THE SURFACE</a></div></section>
+      <Transistor/><CMOSLab/><LogicLab/><AdderLab/><BinaryLab/><RegisterLab/><MemoryCell/><CacheLab/><CPULab reduced={reduced}/><DatapathLab/>
+      <section className="outro"><div className="outro-bits" aria-hidden="true">01</div><div className="outro-copy reveal"><span className="eyebrow">END OF TRANSMISSION / 017</span><h2>Complexity.<br/><em>Built from simplicity.</em></h2><p>From electric fields to software, the machine is a stack of ideas. Each layer turns the complexity beneath it into something we can use.</p><a className="explore-link" href="#top"><span className="down-arrow">↑</span> RETURN TO THE SURFACE</a></div></section>
     </main>
     <footer className="site-footer"><div><span className="brand-mark">Si</span><span>INSIDE / SILICON</span></div><p>An independent educational experiment by Harsh Shishodia.</p><a href="https://github.com/DoctorDictator/inside-silicon">SOURCE ↗</a></footer>
   </div>;
